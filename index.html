@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Island Math · 4th Grade Math Adventure</title>
+  <meta name="description" content="Island Math is a 4th-grade math treasure adventure game covering multiplication, division, fractions, place value, rounding, and area & perimeter." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Island Math</h1>
+        <span class="subtitle">4th Grade Adventure · Made for Mysha</span>
+      </div>
+
+      <div class="controls">
+        <label class="sr-only" for="sel-topic">Math topic</label>
+        <select id="sel-topic" class="control-select" aria-label="Math topic">
+          <option value="all" selected>All 4th Grade</option>
+          <option value="muldiv">× and ÷</option>
+          <option value="fractions">Fractions</option>
+          <option value="place">Place Value</option>
+          <option value="geom">Area &amp; Perim</option>
+        </select>
+
+        <div class="coin-pill" title="Gold coins earned">
+          <span class="coin-dot" aria-hidden="true"></span>
+          <span id="hud-coins">0</span>
+        </div>
+
+        <button id="btn-sound" type="button" class="control-btn">Sound: On</button>
+        <button id="btn-theme" type="button" class="control-btn">Twilight</button>
+      </div>
+    </header>
+
+    <section class="map-frame" aria-label="Treasure map progress">
+      <canvas id="map-canvas"></canvas>
+
+      <div id="overlay-chest" class="chest-overlay hidden" role="dialog" aria-live="polite">
+        <div class="chest-card">
+          <div class="chest-copy">
+            <h2 id="chest-title">Treasure Unlocked!</h2>
+            <p id="chest-desc">Awesome sailing, Mysha!</p>
+          </div>
+          <button id="btn-next-voyage" type="button" class="primary-btn">Next Map</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz-card" aria-label="Math puzzle">
+      <div class="quiz-header">
+        <div class="quiz-text">
+          <div class="quiz-meta">
+            <span id="q-tag" class="topic-tag">Multiplication</span>
+            <span id="q-progress" class="step-label">Map 1 · Step 0/8</span>
+          </div>
+          <div id="q-prompt" class="question-prompt">Loading question...</div>
+        </div>
+        <div id="q-visual" class="question-visual"></div>
+      </div>
+
+      <div id="q-feedback" class="hint-banner hidden" role="status" aria-live="polite"></div>
+
+      <div id="choices-grid" class="choices-grid">
+        <button type="button" data-idx="0" class="choice-btn"></button>
+        <button type="button" data-idx="1" class="choice-btn"></button>
+        <button type="button" data-idx="2" class="choice-btn"></button>
+        <button type="button" data-idx="3" class="choice-btn"></button>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Tip: Tap an answer or press keys <strong>1–4</strong> on your keyboard.</span>
+      <button id="btn-reset" type="button" class="link-btn">Reset progress</button>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
