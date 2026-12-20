@@ -4,7 +4,9 @@ An interactive 4th-grade math treasure adventure game made for Mysha! Solve math
 
 ## 4th-Grade Topics Included
 
-- **Multiplication & Division:** times tables up to `12 × 12`, 2-digit × 1-digit, multiples of 10, and clean division
+- **2-Digit × 2-Digit Multiplication:** e.g. `24 × 13 = 312`, with visual area-model box diagrams and partial-product hints
+- **Division with Remainders:** e.g. `63 ÷ 5 = 12R3`, with step-by-step remainder hints
+- **Multiplication & Division Facts:** times tables up to `12 × 12`, 2-digit × 1-digit, and clean division
 - **Fractions:** adding & subtracting like denominators and equivalent fractions — with visual fraction bar diagrams
 - **Place Value & Rounding:** digit value in 4-digit numbers, rounding to the nearest hundred, and multi-digit `+` / `−`
 - **Area & Perimeter:** labeled rectangle diagrams

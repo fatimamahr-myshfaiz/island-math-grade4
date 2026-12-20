@@ -210,9 +210,96 @@
     }));
   }
 
+  function makeAreaModelSVG(a, b) {
+    const aT = Math.floor(a / 10) * 10;
+    const aO = a % 10;
+    const bT = Math.floor(b / 10) * 10;
+    const bO = b % 10;
+    return `<svg width="112" height="62" viewBox="0 0 112 62" aria-label="Area model box for ${a} times ${b}">
+      <text x="50" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${aT}</text>
+      <text x="90" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${aO}</text>
+      <text x="15" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${bT}</text>
+      <text x="15" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">${bO}</text>
+      <rect x="28" y="18" width="44" height="21" fill="rgba(62, 148, 122, 0.16)" stroke="var(--border)" stroke-width="1.4"/>
+      <rect x="72" y="18" width="34" height="21" fill="rgba(217, 122, 56, 0.16)" stroke="var(--border)" stroke-width="1.4"/>
+      <rect x="28" y="39" width="44" height="20" fill="rgba(217, 122, 56, 0.16)" stroke="var(--border)" stroke-width="1.4"/>
+      <rect x="72" y="39" width="34" height="20" fill="rgba(62, 148, 122, 0.16)" stroke="var(--border)" stroke-width="1.4"/>
+    </svg>`;
+  }
+
+  function makeTwoByTwo() {
+    let a = rand(12, 38);
+    if (a % 10 === 0) a += rand(1, 8);
+    let b = rand(12, 26);
+    if (b % 10 === 0) b += rand(1, 8);
+    const ans = a * b;
+    const aT = Math.floor(a / 10) * 10;
+    const aO = a % 10;
+    const bT = Math.floor(b / 10) * 10;
+    const bO = b % 10;
+    const p1 = aT * bT;
+    const p2 = aT * bO;
+    const p3 = aO * bT;
+    const p4 = aO * bO;
+
+    return {
+      tag: '2-Digit × 2-Digit',
+      prompt: `Solve: ${a} × ${b} = ?`,
+      choices: uniqueNumericChoices(ans, [-10, 10, -20, 20, -100, 100, b, -b, a, -a]),
+      hint: `Area model: (${aT}×${bT}) + (${aT}×${bO}) + (${aO}×${bT}) + (${aO}×${bO}) = ${p1} + ${p2} + ${p3} + ${p4} = ${ans}.`,
+      visualHtml: makeAreaModelSVG(a, b),
+    };
+  }
+
+  function makeDivRemainder() {
+    const d = rand(3, 9);
+    const q = rand(6, 18);
+    const r = rand(1, d - 1);
+    const dividend = d * q + r;
+    const answerStr = `${q}R${r}`;
+
+    const wrongSet = new Set([answerStr]);
+    const remChoices = [];
+    for (let k = 1; k < d; k++) {
+      if (k !== r) remChoices.push(k);
+    }
+    const altR1 = remChoices.length ? remChoices[rand(0, remChoices.length - 1)] : 1;
+    const altR2 = remChoices.length > 1 ? remChoices.find((v) => v !== altR1) : (r % d) + 1;
+
+    const candidates = [
+      `${q}R${altR1}`,
+      `${q - 1}R${r}`,
+      `${q + 1}R${r}`,
+      `${q - 1}R${altR1}`,
+      `${q + 1}R${altR2}`,
+      `${q}`,
+    ];
+    for (const c of shuffle(candidates)) {
+      if (wrongSet.size < 4 && c !== answerStr) wrongSet.add(c);
+    }
+    let bump = 2;
+    while (wrongSet.size < 4) {
+      wrongSet.add(`${q + bump}R${r}`);
+      bump++;
+    }
+
+    return {
+      tag: 'Division w/ Remainders',
+      prompt: `Divide: ${dividend} ÷ ${d} = ?`,
+      choices: shuffle(Array.from(wrongSet)).map((label) => ({
+        label,
+        isCorrect: label === answerStr,
+      })),
+      hint: `${d} × ${q} = ${d * q}, and ${dividend} − ${d * q} = ${r} left over → ${answerStr}!`,
+      visualHtml: '',
+    };
+  }
+
   function makeMulDiv() {
-    const kind = rand(0, 3);
-    if (kind === 0) {
+    const kind = rand(0, 4);
+    if (kind === 0) return makeTwoByTwo();
+    if (kind === 1) return makeDivRemainder();
+    if (kind === 2) {
       const a = rand(3, 12);
       const b = rand(3, 12);
       const ans = a * b;
@@ -224,7 +311,7 @@
         visualHtml: '',
       };
     }
-    if (kind === 1) {
+    if (kind === 3) {
       const tens = rand(1, 4) * 10;
       const ones = rand(2, 8);
       const a = tens + ones;
@@ -235,19 +322,6 @@
         prompt: `Solve: ${a} × ${b} = ?`,
         choices: uniqueNumericChoices(ans, [10, -10, b, -b, 20, -4, 4]),
         hint: `Split ${a} into ${tens} + ${ones}: (${tens} × ${b}) + (${ones} × ${b}) = ${tens * b} + ${ones * b} = ${ans}.`,
-        visualHtml: '',
-      };
-    }
-    if (kind === 2) {
-      const base = rand(3, 9);
-      const mult = rand(3, 9);
-      const a = base * 10;
-      const ans = a * mult;
-      return {
-        tag: 'Mental Math',
-        prompt: `What is ${a} × ${mult}?`,
-        choices: uniqueNumericChoices(ans, [10, -10, 100, -100, base * mult - ans, 20, -20]),
-        hint: `First do ${base} × ${mult} = ${base * mult}, then attach one zero → ${ans}!`,
         visualHtml: '',
       };
     }
@@ -477,11 +551,13 @@
 
     let pick = topic;
     if (pick === 'all') {
-      const pool = ['muldiv', 'fractions', 'place', 'geom'];
+      const pool = ['mul2x2', 'divrem', 'muldiv', 'fractions', 'place', 'geom'];
       pick = pool[Math.floor(Math.random() * pool.length)];
     }
 
-    if (pick === 'muldiv') currentQ = makeMulDiv();
+    if (pick === 'mul2x2') currentQ = makeTwoByTwo();
+    else if (pick === 'divrem') currentQ = makeDivRemainder();
+    else if (pick === 'muldiv') currentQ = makeMulDiv();
     else if (pick === 'fractions') currentQ = makeFractions();
     else if (pick === 'place') currentQ = makePlaceValue();
     else currentQ = makeGeom();
